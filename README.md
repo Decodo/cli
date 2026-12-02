@@ -153,7 +153,7 @@ You should see Markdown or parsed JSON within seconds. If you see an auth error,
 | `decodo map <url>` | List a site's URLs, one per line (`--limit`, `--sitemap`, `--full`) |
 | `decodo crawl <url>` | Start a crawl and print its id; `--wait` prints pages as NDJSON |
 | `decodo screenshot <url>` | Capture a PNG screenshot (`-o` file or directory) |
-| `decodo task <input>` | Start an async task and print its id; `--wait` prints the result |
+| `decodo task <target> <input>` | Start an async task and print its id; `--wait` prints the result |
 | `decodo targets` | List all scrape targets by group |
 | `decodo setup` | Save your API key or auth token interactively |
 | `decodo whoami` | Show configured auth source |
@@ -196,11 +196,11 @@ Use `decodo <target> --help` for target-specific flags (`--parse`, `--geo`, and 
 
 ### Async tasks
 
-`decodo task <input>` starts an async task and returns right away with the task id. The input is a URL for the default `universal` target; pick another target with `--target`, and the input is sent as that target's query, prompt or product id:
+`decodo task <target> <input>` starts an async task and returns right away with the task id. It takes the same target names and flags as the target commands:
 
 ```bash
-decodo task https://example.com
-decodo task "decodo web data api" --target google-search
+decodo task universal https://example.com
+decodo task google-search "decodo web data api" --geo "United States"
 decodo task status <id>
 decodo task results <id>
 decodo task results <id> --wait
@@ -209,7 +209,7 @@ decodo task results <id> --wait
 Add `--wait` to start the task and print its result in one command:
 
 ```bash
-decodo task "decodo web data api" --target google-search --wait
+decodo task google-search "decodo web data api" --wait
 ```
 
 With `--wait`, the CLI polls every `--poll-interval` seconds (default `5`) and gives up after `--timeout` seconds (default `600`, exit code `6`); the task keeps running. The task id goes to stderr as soon as the task starts. A `faulted` task exits `7`. `task results` without `--wait` exits `1` when the task has no results yet. The `task` commands need an API key; a basic auth token is rejected with exit code `3`.

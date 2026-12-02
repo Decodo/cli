@@ -2,6 +2,7 @@ import { BundledSchema } from "@decodo/sdk-ts";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AUTH_TYPE } from "../../../src/auth/constants.js";
 import { resolveAuthToken } from "../../../src/auth/services/resolve-token.js";
+import { writeBinaryOutput } from "../../../src/platform/services/write-binary.js";
 import { createDecodoClient } from "../../../src/scrape/services/client.js";
 import { createTaskCommand } from "../../../src/task/commands/task.js";
 import { runDataCommand } from "../../cli/helpers/run-data-command.js";
@@ -14,7 +15,15 @@ vi.mock("../../../src/scrape/services/client.js", () => ({
   createDecodoClient: vi.fn(),
 }));
 
+vi.mock("../../../src/platform/services/write-binary.js", () => ({
+  writeBinaryOutput: vi.fn(),
+}));
+
 const RESULTS = { results: [{ content: { ok: true } }] };
+
+const PNG_BASE64 = Buffer.from([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+]).toString("base64");
 
 function runTask(args: string[]) {
   return runDataCommand(createTaskCommand(BundledSchema.shared), [
@@ -81,8 +90,8 @@ describe("createTaskCommand", () => {
     vi.restoreAllMocks();
   });
 
-  it("starts a task and prints its id", async () => {
-    await runTask(["https://example.com"]);
+  it("starts a task for a target and prints its id", async () => {
+    await runTask(["universal", "https://example.com"]);
 
     expect(flows.start).toHaveBeenCalledWith(
       "task",
@@ -95,17 +104,37 @@ describe("createTaskCommand", () => {
     expect(stdout.join("")).toBe("123\n");
   });
 
-  it("starts a task for the target named with --target", async () => {
-    await runTask(["laptop", "--target", "google-search"]);
+  it("passes the target's own flags to the task", async () => {
+    await runTask(["google-search", "laptop", "--geo", "United States"]);
 
     expect(flows.start).toHaveBeenCalledWith(
       "task",
-      expect.objectContaining({ target: "google_search", query: "laptop" })
+      expect.objectContaining({
+        target: "google_search",
+        query: "laptop",
+        geo: "United States",
+      })
+    );
+  });
+
+  it("offers every target with an input as a subcommand", () => {
+    const names = createTaskCommand(BundledSchema.shared).commands.map(
+      (command) => command.name()
+    );
+
+    expect(names).toEqual(
+      expect.arrayContaining(["status", "results", "universal", "chatgpt"])
     );
   });
 
   it("waits for the task and prints its result with --wait", async () => {
-    await runTask(["https://example.com", "--wait", "--timeout", "30"]);
+    await runTask([
+      "universal",
+      "https://example.com",
+      "--wait",
+      "--timeout",
+      "30",
+    ]);
 
     expect(stderr.join("")).toContain("task 123 started");
     expect(flows.wait).toHaveBeenCalledWith("task", "123", {
@@ -116,21 +145,39 @@ describe("createTaskCommand", () => {
     expect(stdout.join("")).toBe('{"ok":true}\n');
   });
 
+  it("writes a PNG file when the task asked for headless png", async () => {
+    flows.results.mockResolvedValue({ results: [{ content: PNG_BASE64 }] });
+
+    await runTask([
+      "universal",
+      "https://example.com",
+      "--headless",
+      "png",
+      "--wait",
+      "-o",
+      "shot.png",
+    ]);
+
+    const [buffer, target] = vi.mocked(writeBinaryOutput).mock.calls[0] ?? [];
+    expect(Buffer.isBuffer(buffer)).toBe(true);
+    expect(target).toMatchObject({ output: "shot.png" });
+    expect(stdout.join("")).toBe("");
+  });
+
   it("exits 2 when --output is set without --wait", async () => {
     await expect(
-      runTask(["https://example.com", "-o", "out.json"])
+      runTask(["universal", "https://example.com", "-o", "out.json"])
     ).rejects.toThrow("process.exit:2");
 
     expect(exitCode).toBe(2);
     expect(flows.start).not.toHaveBeenCalled();
   });
 
-  it("exits 4 for an unknown target", async () => {
-    await expect(
-      runTask(["https://example.com", "--target", "nope"])
-    ).rejects.toThrow("process.exit:4");
+  it("rejects a target that does not exist", async () => {
+    await expect(runTask(["nope", "https://example.com"])).rejects.toThrow(
+      "unknown command"
+    );
 
-    expect(exitCode).toBe(4);
     expect(flows.start).not.toHaveBeenCalled();
   });
 
@@ -195,7 +242,7 @@ describe("createTaskCommand", () => {
       source: "flag",
     });
 
-    await expect(runTask(["https://example.com"])).rejects.toThrow(
+    await expect(runTask(["universal", "https://example.com"])).rejects.toThrow(
       "process.exit:3"
     );
 

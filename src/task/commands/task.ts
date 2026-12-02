@@ -4,13 +4,17 @@ import { createDataAction } from "../../cli/services/run-data-action.js";
 import { attachScrapeOutputOptions } from "../../output/commands/attach-output-options.js";
 import { writeJsonOutput } from "../../output/services/write-json-output.js";
 import { writeScrapeResponse } from "../../output/services/write-scrape-response.js";
+import {
+  buildScrapeBody,
+  configureTargetCommand,
+  getTargetCommandConfig,
+} from "../../scrape/services/command-builder.js";
+import { snakeToKebab } from "../../scrape/services/naming.js";
 import { TASK_FLOW, TASK_START_WAIT_ONLY_FLAGS } from "../constants.js";
 import { assertTaskWaitFlags } from "../services/assert-task-wait-flags.js";
-import { buildTaskRequest } from "../services/build-task-request.js";
 import { getTaskResults } from "../services/get-task-results.js";
 import { settleTask } from "../services/settle-task.js";
 import type {
-  TaskOptions,
   TaskResultsOptions,
   TaskStatusOptions,
 } from "../types/task-command.js";
@@ -52,45 +56,55 @@ function createTaskResultsCommand(schema: DecodoSchema): Command {
   );
 }
 
-export function createTaskCommand(schema: DecodoSchema): Command {
-  const command = new Command("task")
-    .description("Start a task and print its id; --wait prints the result")
-    .enablePositionalOptions()
-    .argument("<input>", "URL, query, prompt or product id for the target")
-    .option("--target <name>", "Scrape target (default: universal)");
-
-  attachScrapeOutputOptions(command, {
-    outputHelp: "Write output to file instead of stdout (with --wait)",
-  });
+function createTaskStartCommand(target: string, schema: DecodoSchema): Command {
+  const command = new Command(snakeToKebab(target)).description(
+    `Start a ${target} task and print its id; --wait prints the result`
+  );
+  const config = configureTargetCommand(command, target, schema);
 
   return attachTaskWaitOptions(
     command,
     "Wait for the task to finish and print its result"
-  )
-    .action(
-      createDataAction<TaskOptions>(async ({ api, input, options }) => {
-        assertTaskWaitFlags(options, TASK_START_WAIT_ONLY_FLAGS);
+  ).action(
+    createDataAction<Record<string, unknown>>(
+      async ({ api, input, options }) => {
+        const taskOptions = options as TaskResultsOptions;
+        assertTaskWaitFlags(taskOptions, TASK_START_WAIT_ONLY_FLAGS);
 
-        const task = await api.flows.start(
-          TASK_FLOW,
-          buildTaskRequest(input, options, schema)
-        );
+        const body = buildScrapeBody(target, input, options, config, schema);
+        const task = await api.flows.start(TASK_FLOW, body);
         const taskId = String(
           task[api.flows.describe(TASK_FLOW, "job").idField]
         );
-        if (!options.wait) {
+        if (!taskOptions.wait) {
           process.stdout.write(`${taskId}\n`);
           return;
         }
 
         process.stderr.write(`task ${taskId} started\n`);
-        await settleTask(api, TASK_FLOW, taskId, options);
+        await settleTask(api, TASK_FLOW, taskId, taskOptions);
         writeScrapeResponse(await getTaskResults(api, TASK_FLOW, taskId), {
-          options,
+          options: taskOptions,
           input,
+          binary: body.headless === "png" ? { kind: "png" } : undefined,
         });
-      }, schema)
+      },
+      schema
     )
+  );
+}
+
+export function createTaskCommand(schema: DecodoSchema): Command {
+  const command = new Command("task")
+    .description("Start an async task for a target, or follow up on one")
     .addCommand(createTaskStatusCommand(schema))
     .addCommand(createTaskResultsCommand(schema));
+
+  for (const target of schema.listTargets()) {
+    if (getTargetCommandConfig(target, schema).primaryField) {
+      command.addCommand(createTaskStartCommand(target, schema));
+    }
+  }
+
+  return command;
 }

@@ -35,12 +35,12 @@ Command assembly is two-layered:
   `scrape`, `screenshot`, `targets` (list), plus one generated command per API
   target from `codegen-target-commands.ts`. It also registers `task`, which needs the
   schema.
-- `task/commands/task.ts` holds `decodo task <input>` and `task status|results <id>`.
-  `task <input>` starts an async task for the target named with `--target` (default
-  `universal`) through the SDK's `task` flow; `--wait` polls the task and prints its result.
-  Endpoints, statuses and the poll interval come from the schema through
-  `webScrapingApi.flows`. The commands run through `cli/services/run-data-action.ts`, so they
-  require an API key.
+- `task/commands/task.ts` holds `decodo task <target> <input>` and `task status|results <id>`.
+  Each target gets a `task <target>` subcommand with the same flags as its target command
+  (both use `configureTargetCommand`). It starts an async task through the SDK's `task`
+  flow; `--wait` polls the task and prints its result. Endpoints, statuses and the poll
+  interval come from the schema through `webScrapingApi.flows`. The commands run through
+  `cli/services/run-data-action.ts`, so they require an API key.
 - The Data API commands `search`, `map`, and `crawl` (with `crawl status|results|cancel`)
   live in their own modules and are registered directly in `cli/register.ts`. They don't
   use the schema; each runs through `cli/services/run-data-action.ts`, which requires an

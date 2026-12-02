@@ -10,7 +10,3 @@ export interface TaskWaitOptions {
 export type TaskStatusOptions = JsonOutputOptions;
 
 export interface TaskResultsOptions extends OutputOptions, TaskWaitOptions {}
-
-export interface TaskOptions extends TaskResultsOptions {
-  target?: string;
-}
