@@ -10,8 +10,8 @@ describe("buildSiteRequest", () => {
         domainFilter: "subdomain",
         geo: "us",
         locale: "en-US",
-        selectPaths: ["/blog/*"],
-        excludePaths: ["/tag/*"],
+        selectPaths: ["^/blog/"],
+        excludePaths: ["^/tag/"],
       })
     ).toEqual({
       url: "https://example.com",
@@ -20,8 +20,8 @@ describe("buildSiteRequest", () => {
       domain_filter: "subdomain",
       geo: "us",
       locale: "en-US",
-      select_paths: ["/blog/*"],
-      exclude_paths: ["/tag/*"],
+      select_paths: ["^/blog/"],
+      exclude_paths: ["^/tag/"],
     });
   });
 
