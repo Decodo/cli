@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CliUsageError } from "../../../src/platform/errors/cli-usage-error.js";
-import { assertTaskWaitFlags } from "../../../src/scrape/services/assert-task-wait-flags.js";
+import { TASK_START_WAIT_ONLY_FLAGS } from "../../../src/task/constants.js";
+import { assertTaskWaitFlags } from "../../../src/task/services/assert-task-wait-flags.js";
 
 describe("assertTaskWaitFlags", () => {
   it("allows the wait options with --wait", () => {
@@ -20,5 +21,11 @@ describe("assertTaskWaitFlags", () => {
     expect(() => assertTaskWaitFlags(options)).toThrow(
       new CliUsageError(message)
     );
+  });
+
+  it("rejects the start-only flags it is given without --wait", () => {
+    expect(() =>
+      assertTaskWaitFlags({ output: "out.json" }, TASK_START_WAIT_ONLY_FLAGS)
+    ).toThrow(new CliUsageError("--output requires --wait."));
   });
 });

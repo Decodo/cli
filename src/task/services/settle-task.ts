@@ -1,7 +1,7 @@
 import type { WebScrapingApi } from "@decodo/sdk-ts";
 import { DEFAULT_TASK_TIMEOUT_SECONDS } from "../constants.js";
 import { TaskFailedError } from "../errors/task-failed-error.js";
-import type { TaskWaitOptions } from "../types/async-options.js";
+import type { TaskWaitOptions } from "../types/task-command.js";
 
 export async function settleTask(
   { flows }: WebScrapingApi,

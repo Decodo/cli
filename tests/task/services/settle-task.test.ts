@@ -1,7 +1,7 @@
 import type { WebScrapingApi } from "@decodo/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
-import { TaskFailedError } from "../../../src/scrape/errors/task-failed-error.js";
-import { settleTask } from "../../../src/scrape/services/settle-task.js";
+import { TaskFailedError } from "../../../src/task/errors/task-failed-error.js";
+import { settleTask } from "../../../src/task/services/settle-task.js";
 
 function apiWith(status: string) {
   const flows = {

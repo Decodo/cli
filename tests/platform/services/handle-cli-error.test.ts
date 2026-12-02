@@ -12,7 +12,7 @@ import { CrawlFailedError } from "../../../src/crawl/errors/crawl-failed-error.j
 import { ScrapeFailedError } from "../../../src/output/errors/scrape-failed-error.js";
 import { CliUsageError } from "../../../src/platform/errors/cli-usage-error.js";
 import { handleCliError } from "../../../src/platform/services/handle-cli-error.js";
-import { TaskFailedError } from "../../../src/scrape/errors/task-failed-error.js";
+import { TaskFailedError } from "../../../src/task/errors/task-failed-error.js";
 
 describe("handleCliError", () => {
   let exitCode: number | undefined;

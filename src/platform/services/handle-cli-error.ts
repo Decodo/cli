@@ -10,7 +10,7 @@ import { ApiKeyRequiredError } from "../../auth/errors/api-key-required-error.js
 import { AuthRequiredError } from "../../auth/errors/auth-required-error.js";
 import { CrawlFailedError } from "../../crawl/errors/crawl-failed-error.js";
 import { ScrapeFailedError } from "../../output/errors/scrape-failed-error.js";
-import { TaskFailedError } from "../../scrape/errors/task-failed-error.js";
+import { TaskFailedError } from "../../task/errors/task-failed-error.js";
 import { EXIT } from "../constants.js";
 import { CliUsageError } from "../errors/cli-usage-error.js";
 

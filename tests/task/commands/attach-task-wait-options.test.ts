@@ -1,6 +1,6 @@
 import { Command } from "commander";
 import { describe, expect, it } from "vitest";
-import { attachTaskWaitOptions } from "../../../src/scrape/commands/attach-task-wait-options.js";
+import { attachTaskWaitOptions } from "../../../src/task/commands/attach-task-wait-options.js";
 
 const POSITIVE_INTEGER_ERROR = /Must be a positive integer/;
 

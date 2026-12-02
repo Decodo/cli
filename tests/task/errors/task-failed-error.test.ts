@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TaskFailedError } from "../../../src/scrape/errors/task-failed-error.js";
+import { TaskFailedError } from "../../../src/task/errors/task-failed-error.js";
 
 describe("TaskFailedError", () => {
   it("names the flow, the task and its status", () => {

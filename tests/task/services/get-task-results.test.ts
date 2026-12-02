@@ -1,7 +1,7 @@
 import type { WebScrapingApi } from "@decodo/sdk-ts";
 import { describe, expect, it, vi } from "vitest";
-import { TaskResultsNotReadyError } from "../../../src/scrape/errors/task-results-not-ready-error.js";
-import { getTaskResults } from "../../../src/scrape/services/get-task-results.js";
+import { TaskResultsNotReadyError } from "../../../src/task/errors/task-results-not-ready-error.js";
+import { getTaskResults } from "../../../src/task/services/get-task-results.js";
 
 function apiReturning(results: unknown): WebScrapingApi {
   return {

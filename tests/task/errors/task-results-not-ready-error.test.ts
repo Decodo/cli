@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TaskResultsNotReadyError } from "../../../src/scrape/errors/task-results-not-ready-error.js";
+import { TaskResultsNotReadyError } from "../../../src/task/errors/task-results-not-ready-error.js";
 
 describe("TaskResultsNotReadyError", () => {
   it("names the task and the command that waits for it", () => {
