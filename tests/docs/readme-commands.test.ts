@@ -13,6 +13,7 @@ import { createListTargetsCommand } from "../../src/scrape/commands/list-targets
 import { createScrapeCommand } from "../../src/scrape/commands/scrape.js";
 import { createScreenshotCommand } from "../../src/scrape/commands/screenshot.js";
 import { createSearchCommand } from "../../src/search/commands/search.js";
+import { createTaskCommand } from "../../src/task/commands/task.js";
 
 const README_PATH = fileURLToPath(new URL("../../README.md", import.meta.url));
 
@@ -44,6 +45,7 @@ function buildProgram(): Command {
     createMapCommand(),
     createCrawlCommand(),
     createScreenshotCommand(schema),
+    createTaskCommand(schema),
     createListTargetsCommand(schema),
     ...createCodegenTargetCommands(schema),
   ]) {
