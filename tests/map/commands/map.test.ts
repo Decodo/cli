@@ -72,9 +72,9 @@ describe("createMapCommand", () => {
       "--domain-filter",
       "all",
       "--select-paths",
-      "/blog/*",
+      "^/blog/",
       "--select-paths",
-      "/docs/*",
+      "^/docs/",
       "--js-rendering",
     ]);
 
@@ -83,7 +83,7 @@ describe("createMapCommand", () => {
       limit: 50,
       sitemap: "only",
       domain_filter: "all",
-      select_paths: ["/blog/*", "/docs/*"],
+      select_paths: ["^/blog/", "^/docs/"],
       JS_rendering: true,
     });
   });

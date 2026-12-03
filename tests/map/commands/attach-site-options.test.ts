@@ -19,9 +19,9 @@ describe("attachSiteOptions", () => {
         "--locale",
         "en-US",
         "--exclude-paths",
-        "/a/*",
+        "^/a/",
         "--exclude-paths",
-        "/b/*",
+        "^/b/",
       ],
       { from: "user" }
     );
@@ -32,7 +32,7 @@ describe("attachSiteOptions", () => {
       domainFilter: "domain",
       geo: "us",
       locale: "en-US",
-      excludePaths: ["/a/*", "/b/*"],
+      excludePaths: ["^/a/", "^/b/"],
     });
   });
 

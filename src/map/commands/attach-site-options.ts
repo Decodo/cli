@@ -17,13 +17,13 @@ export function attachSiteOptions(command: Command): Command {
     .option("--geo <code>", "Geo / country code")
     .option("--locale <locale>", "Locale, e.g. en-US")
     .option(
-      "--select-paths <pattern>",
-      "Only include matching paths (repeatable)",
+      "--select-paths <regex>",
+      "Only include URLs whose path matches this regular expression, e.g. ^/blog/ (repeatable)",
       collectValues
     )
     .option(
-      "--exclude-paths <pattern>",
-      "Skip matching paths (repeatable)",
+      "--exclude-paths <regex>",
+      "Skip URLs whose path matches this regular expression (repeatable)",
       collectValues
     );
 }

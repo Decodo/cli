@@ -165,9 +165,11 @@ These commands call the Decodo Web Data API and need an API key; a basic auth to
 
 ```bash
 decodo search "rust web scraping" --geo de | jq '.organic[].title'
-decodo map https://example.com --limit 100 --select-paths "/blog/*"
+decodo map https://example.com --limit 100 --select-paths "^/blog/"
 decodo crawl https://example.com --limit 50 --wait --progress -o pages.ndjson
 ```
+
+`--select-paths` and `--exclude-paths` take regular expressions matched against the URL path, not globs. `^/blog/` keeps everything under `/blog/`; `/blog/*` is read as `/blog` followed by any number of slashes, anywhere in the path, so it also matches `/archive/blog` and `/blogroll`.
 
 `decodo crawl <url>` returns right away with the crawl id. Manage a running crawl with:
 
