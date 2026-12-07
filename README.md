@@ -164,7 +164,7 @@ You should see Markdown or parsed JSON within seconds. If you see an auth error,
 These commands call the Decodo Web Data API and need an API key; a basic auth token is rejected with exit code `3`.
 
 ```bash
-decodo search "rust web scraping" --geo de | jq '.organic[].title'
+decodo search "rust web scraping" --geo de | jq '(.search_results // .organic)[].title'
 decodo map https://example.com --limit 100 --select-paths "^/blog/"
 decodo crawl https://example.com --limit 50 --wait --progress -o pages.ndjson
 ```
